@@ -4,14 +4,17 @@
     <OutputType>WinExe</OutputType>
     <!-- カメラ起動に WinRT の MediaCapture を使うため、Windows 10 2004 以降を対象にする。 -->
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
-    <!-- 配布用の exe 1 つに、アプリ本体と .NET 10 の実行環境をまとめる。 -->
-    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <!-- 配布用の exe 1 つに、アプリ本体と .NET 10 の実行環境をまとめる。AMD64 と ARM64 の両方を発行できる。 -->
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <!-- 指定がなければ、この PC のアーキテクチャ向けにビルドする。-r win-x64 / -r win-arm64 で切り替えられる。 -->
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant())</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
-    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <!-- AMD64 と ARM64 の中間出力が同じフォルダで上書きされないようにする。 -->
+    <AppendRuntimeIdentifierToOutputPath>true</AppendRuntimeIdentifierToOutputPath>
     <DebugType>embedded</DebugType>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

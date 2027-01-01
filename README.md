@@ -6,28 +6,30 @@ WPF で画面を組み立て、データを登録する流れを確認するた�
 
 ## 起動
 
-配布・確認用の実行ファイルは、アプリ本体と .NET 10 の実行環境を同梱した 1 ファイルです。
+配布・確認用の実行ファイルは、アプリ本体と .NET 10 の実行環境を同梱した 1 ファイルです。CPU の種類ごとに別のファイルを使います。
 
-`publish\WpfLearning.exe`
+- AMD64（x64）の Windows … `publish\WpfLearning.exe`
+- ARM64 の Windows … `publish\arm64\WpfLearning.exe`
 
-このファイルだけを別のフォルダへコピーしてダブルクリックしても起動します。PC 全体に .NET 10 の SDK や実行環境が入っている必要はありません。
+使う PC のアーキテクチャに合うファイルだけを別のフォルダへコピーしてダブルクリックしても起動します。PC 全体に .NET 10 の SDK や実行環境が入っている必要はありません。ARM64 の exe は ARM64 の Windows で、AMD64 の exe は AMD64 の Windows で起動します。
 
-`bin\Debug\net10.0-windows10.0.19041.0` には、開発用のビルド成果物が多数のファイルに分かれて出力されます。ここにある `WpfLearning.exe` だけを移動しても起動しません。渡すファイルは `publish\WpfLearning.exe` です。
+`bin\Debug\net10.0-windows10.0.19041.0\win-x64` などには、開発用のビルド成果物が多数のファイルに分かれて出力されます。ここにある `WpfLearning.exe` だけを移動しても起動しません。渡すファイルは、上の `publish` 配下の exe です。
 
 ## 開発時のビルドと発行
 
-ビルドと発行は、.NET 10 SDK の `dotnet` で行います。
+ビルドと発行は、.NET 10 SDK の `dotnet` で行います。`-r` を省略したビルドは、作業している PC のアーキテクチャ向けです。
 
 ```powershell
 dotnet build "WpfLearning"
-dotnet publish "WpfLearning" -c Release -o "publish"
+dotnet publish "WpfLearning" -c Release -r win-x64 -o "publish"
+dotnet publish "WpfLearning" -c Release -r win-arm64 -o "publish\arm64"
 ```
 
-発行設定は `WpfLearning\WpfLearning.csproj` にあります。自己完結（self-contained）、単一ファイル、ネイティブライブラリの同梱、圧縮を有効にしています。
+AMD64 の PC からでも、ARM64 向けの exe を発行できます。発行設定は `WpfLearning\WpfLearning.csproj` にあります。自己完結（self-contained）、単一ファイル、ネイティブライブラリの同梱、圧縮を有効にしています。対象は `win-x64`（AMD64）と `win-arm64` です。
 
 ## GitHub リリース
 
-GitHub でリリースを公開すると、GitHub Actions がそのコミットから `WpfLearning.exe` を発行し、同じリリースに添付します。発行設定は、この PC で `publish\WpfLearning.exe` を作るときと同じです。
+GitHub でリリースを公開すると、GitHub Actions がそのコミットから AMD64 用の `WpfLearning.exe` と ARM64 用の `WpfLearning-arm64.exe` を発行し、同じリリースに添付します。発行設定は、この PC で `publish` 配下の exe を作るときと同じです。
 
 リリースのタグ名に特別な形式は不要です。公開したリリースに対して `.github/workflows/release.yml` が動きます。このワークフローが、そのリリースの対象コミットに含まれている必要があります。
 
@@ -61,7 +63,7 @@ GitHub でリリースを公開すると、GitHub Actions がそのコミット�
 
 このアプリは PC へインストールしません。レジストリ登録や「アプリのアンインストール」画面はありません。次の 2 つを削除すれば完了です。
 
-1. 置いてある `WpfLearning.exe` を削除する（起動中なら先に終了する）
+1. 置いてある `WpfLearning.exe` または `WpfLearning-arm64.exe` を削除する（起動中なら先に終了する）
 2. ユーザーデータ `%LOCALAPPDATA%\WpfLearning` をフォルダごと削除する
 
 エクスプローラーのアドレスバーに `%LOCALAPPDATA%\WpfLearning` を貼り付けて開いても構いません。PowerShell なら次でも同じです。
@@ -91,7 +93,9 @@ WpfLearning/
   Views/                   一覧・登録・Excel 出力の UserControl
   Themes/AppStyles.xaml    色とコントロールの見た目
 publish/
-  WpfLearning.exe          配布する実行ファイル
+  WpfLearning.exe          AMD64 向けに配布する実行ファイル
+  arm64/
+    WpfLearning.exe        ARM64 向けに配布する実行ファイル
 ```
 
 ## この学習アプリの範囲

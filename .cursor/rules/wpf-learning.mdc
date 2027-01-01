@@ -10,7 +10,7 @@ alwaysApply: true
 ## 利用者が確定したこと
 
 - 対象は .NET 10。 .NET 8 は EOL のため使わない。
-- 配布は `publish\WpfLearning.exe` の 1 ファイルだけ。受け取り側に SDK や .NET の実行環境をインストールさせない。`bin` 配下の exe だけを渡す形に戻さない。
+- 配布はアーキテクチャごとの 1 ファイル。AMD64 は `publish\WpfLearning.exe`、ARM64 は `publish\arm64\WpfLearning.exe`。受け取り側に SDK や .NET の実行環境をインストールさせない。`bin` 配下の exe だけを渡す形に戻さない。
 - 保存は SQLite。登録と削除は行単位。平文 JSON や、ファイル全体を暗号化して書き直す `.dat` には戻さない。
 - データベースは SQLCipher で暗号化する。鍵は DPAPI の `DataProtectionScope.CurrentUser` で、ローカルアカウントでも使えるようにする。Microsoft アカウントは前提にしない。
 - 鍵ファイルとデータベースを別の Windows ユーザーや別 PC へコピーしても、データベースを開けてはいけない。
@@ -23,7 +23,8 @@ alwaysApply: true
 `dotnet` は `C:\Program Files\dotnet` の .NET 10 SDK を使う。
 
 ```powershell
-dotnet publish "WpfLearning" -c Release -o "publish"
+dotnet publish "WpfLearning" -c Release -r win-x64 -o "publish"
+dotnet publish "WpfLearning" -c Release -r win-arm64 -o "publish\arm64"
 ```
 
 利用者の `waste-records.db` と `waste-records.key` はコミットしない。
